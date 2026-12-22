@@ -1,9 +1,14 @@
 
 import { Router } from 'express';
+import mongoose from 'mongoose';
 import Incident, { STATUSES, SEVERITIES } from '../models/Incident.js';
 import { canMove } from '../statusRules.js';
 
 const router = Router();
+
+export const ownedStatusCountMatch = (userId) => ({
+  createdBy: new mongoose.Types.ObjectId(userId)
+});
 
 // Only allow approved fields from the client
 const pick = ({ title, description, severity, assignee } = {}) =>
@@ -24,7 +29,7 @@ router.get('/', async (req, res) => {
   const [items, groups] = await Promise.all([
     Incident.find(filter).sort('-createdAt'),
     Incident.aggregate([
-      { $match: { createdBy: req.userId } },
+      { $match: ownedStatusCountMatch(req.userId) },
       { $group: { _id: '$status', total: { $sum: 1 } } }
     ])
   ]);

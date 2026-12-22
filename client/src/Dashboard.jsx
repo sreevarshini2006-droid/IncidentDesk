@@ -59,7 +59,11 @@ export default function Dashboard({ onLogout }) {
             Mark {NEXT[i.status]}
           </button>
           <button onClick={() => { setEditId(i._id); setForm({ title: i.title, description: i.description, severity: i.severity, assignee: i.assignee }); }}>Edit</button>
-          <button onClick={() => run(() => api(`/incidents/${i._id}`, 'DELETE'))}>Delete</button>
+          <button onClick={() => {
+            if (window.confirm('Delete this incident?')) {
+              run(() => api(`/incidents/${i._id}`, 'DELETE'));
+            }
+          }}>Delete</button>
         </article>
       ))}
     </>

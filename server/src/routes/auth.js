@@ -6,6 +6,9 @@ import User from '../models/User.js';
 
 const router = Router();
 
+export const passwordWithinByteLimit = (password) =>
+  typeof password === 'string' && Buffer.byteLength(password, 'utf8') <= 72;
+
 const sign = (user) =>
   jwt.sign(
     { id: user.id },
@@ -25,12 +28,15 @@ function validate(req, res, next) {
     });
   }
 
-  if (
-    typeof password !== 'string' ||
-    password.length < 8
-  ) {
+  if (typeof password !== 'string' || password.length < 8) {
     return res.status(400).json({
       message: 'Password needs at least 8 characters'
+    });
+  }
+
+  if (!passwordWithinByteLimit(password)) {
+    return res.status(400).json({
+      message: 'Password must not exceed 72 bytes'
     });
   }
 

@@ -1,17 +1,24 @@
 # IncidentDesk
-A MERN app where a team logs, assigns and resolves service incidents, so issues are not lost in chat.
+A MERN application for logging, assigning and resolving service incidents, so issues are not lost in chat.
 
 ## Features
 - Register and log in (bcrypt password hashing, JWT valid for 8 hours)
-- Create, view, edit and delete incidents (only the creator can delete)
-- Workflow: Open -> In Progress -> Resolved -> Open (reopen), enforced by the API
-- Filter by status and severity; counts per status
+- Create, view, edit and delete your own incidents
+- Severity levels and an assignee for each incident
+- Status workflow enforced by the API: Open -> In Progress -> Resolved -> Open
+- Filter by status and severity, with counts per status
+- Confirmation before deleting
+- Passwords longer than 72 bytes are rejected (bcrypt's limit)
 
 ## Technologies
 MongoDB, Mongoose, Express 5, React 18, Vite, Node.js, node:test, Supertest
 
 ## Architecture
-React (client) -> /api (Vite proxy) -> Express routes and middleware -> Mongoose -> MongoDB
+React -> /api (Vite proxy) -> Express routes and middleware -> Mongoose -> MongoDB
+
+- `client/src`: React screens and API helper
+- `server/src`: models, routes, middleware and status rules
+- `server/tests`: automated tests
 
 | Method | Route | Purpose |
 |---|---|---|
@@ -21,8 +28,8 @@ React (client) -> /api (Vite proxy) -> Express routes and middleware -> Mongoose
 | PATCH | /api/incidents/:id | Edit or change status |
 | DELETE | /api/incidents/:id | Delete |
 
-## Setup
-Needs Node.js 20.6 or later, and MongoDB (local or Atlas).
+## Setup and running
+Requires Node.js 20.6 or later and MongoDB (local or Atlas).
 
     cd server
     npm install
@@ -35,28 +42,40 @@ In a second terminal:
     npm install
     npm run dev
 
-Open http://localhost:5173. Run tests with `npm test` inside `server`.
+Open http://localhost:5173.
 
-## Manual test checklist
-- [ ] Register, log out, log in
-- [ ] Duplicate email and wrong password show errors
-- [ ] Create, edit, move status, delete
-- [ ] A second user cannot delete the first user's incident
-- [ ] Filters and counts are correct after a refresh
-
-## Known limitations
-- All registered users see and can edit all incidents; there are no roles
-- Assignee is free text
-- No pagination or login rate limiting
-- Automated tests do not cover database operations
-- Token is kept in sessionStorage, which scripts on the page can read
+## Testing
+Run `npm test` inside `server`. The tests run without a database.
 
 ## Screenshots
-Add your own here.
+![Login](screenshots/login.png)
+![Dashboard](screenshots/dashboard.png)
+![Delete confirmation](screenshots/delete-confirm.png)
 
 ## AI development experience
-Describe the AI tools you used, including Code0.
+Claude (Anthropic) generated the starter code and helped draft this README. I used the Code0 VS Code extension to review the project and apply fixes.
 
-| Task in Code0 | How it helped | What I verified | Outcome |
+| Code0 task | How it helped | Evidence and checks | Outcome |
 |---|---|---|---|
-| | | | |
+| Repository review | Described the architecture and features | Code0 reported no files were modified | Prioritized plan |
+| Security review | Listed risks by severity | Findings guided which fixes to make first | Remaining items listed below |
+| Status counts | Converted the user ID to an ObjectId in the count query | Dashboard counts match the listed incidents | Fixed |
+| Delete confirmation | Added a confirmation step | Saw the dialog in the browser | Added |
+| Password limit and tests | Added a 72-byte check and database-free tests | Reviewed the diff; Code0 reported 5/5 tests passing | Added |
+
+### Code0 screenshots
+![Review prompt](screenshots/code0-prompt.png)
+![Security findings](screenshots/code0-security.png)
+![Implementation plan](screenshots/code0-plan.png)
+![Fix prompt](screenshots/code0-fix-prompt.png)
+![Diff](screenshots/code0-diff.png)
+![Result](screenshots/code0-result.png)
+![Tests](screenshots/tests.png)
+
+## Known limitations
+- No roles, shared team view or user list; assignee is free text
+- No login rate limiting, security headers or pagination
+- Registration reveals whether an email is already registered
+- JWT is stored in sessionStorage and stays valid until it expires, even after logout
+- Code0 flagged a MongoDB/Mongoose dependency vulnerability; this is not yet resolved
+- No database integration tests or frontend tests

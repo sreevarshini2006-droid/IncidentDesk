@@ -6,7 +6,8 @@ A MERN application for logging, assigning and resolving service incidents, so is
 - Create, view, edit and delete your own incidents
 - Severity levels and an assignee for each incident
 - Status workflow enforced by the API: Open -> In Progress -> Resolved -> Open
-- Filter by status and severity, with counts per status
+- Dashboard with summary cards, severity and status badges, search and filters
+- Redesigned sign-in screen and dashboard layout
 - Confirmation before deleting
 - Passwords longer than 72 bytes are rejected (bcrypt's limit)
 
@@ -45,7 +46,9 @@ In a second terminal:
 Open http://localhost:5173.
 
 ## Testing
-Run `npm test` inside `server`. The tests run without a database.
+Run `npm test` inside `server`. The tests run without a database. All 5 pass.
+
+![Test results](screenshots/tests.png)
 
 ## Screenshots
 ![Login](screenshots/login.png)
@@ -62,6 +65,7 @@ Claude (Anthropic) generated the starter code and helped draft this README. I us
 | Status counts | Converted the user ID to an ObjectId in the count query | Dashboard counts match the listed incidents | Fixed |
 | Delete confirmation | Added a confirmation step | Saw the dialog in the browser | Added |
 | Password limit and tests | Added a 72-byte check and database-free tests | Reviewed the diff; Code0 reported 5/5 tests passing | Added |
+| UI redesign | Redesigned the sign-in screen and dashboard | Viewed both screens in the browser | New layout |
 
 ### Code0 screenshots
 ![Review prompt](screenshots/code0-prompt.png)
@@ -70,7 +74,8 @@ Claude (Anthropic) generated the starter code and helped draft this README. I us
 ![Fix prompt](screenshots/code0-fix-prompt.png)
 ![Diff](screenshots/code0-diff.png)
 ![Result](screenshots/code0-result.png)
-![Tests](screenshots/tests.png)
+![UI prompt, part 1](screenshots/code0-ui-prompt-1.png)
+![UI prompt, part 2](screenshots/code0-ui-prompt-2.png)
 
 ## Known limitations
 - No roles, shared team view or user list; assignee is free text
